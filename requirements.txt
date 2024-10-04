@@ -1,0 +1,5 @@
+# Runtime dependencies.
+# psutil powers live host metric sampling. The tool still runs without it
+# (it falls back to the deterministic --demo synthetic stream), but you want
+# this for real monitoring.
+psutil>=5.9

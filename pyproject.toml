@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-kernel-driver"
+version = "0.2.0"
+description = "AI-Enhanced Kernel Monitoring: rolling anomaly detection + LLM self-consistency scoring."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Waleed Ajmal" }]
+keywords = ["monitoring", "anomaly-detection", "llm", "self-consistency", "observability"]
+dependencies = ["psutil>=5.9"]
+
+[project.scripts]
+aikd = "ai_innovations.src.main:main"
+
+[tool.setuptools]
+packages = ["ai_innovations", "ai_innovations.src"]
