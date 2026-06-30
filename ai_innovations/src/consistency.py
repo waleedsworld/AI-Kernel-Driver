@@ -88,16 +88,22 @@ def self_consistency(answers: list[str]) -> ConsistencyResult:
         raw for raw, norm in zip(cleaned, normalized) if norm == majority_norm
     )
 
-    # Mean pairwise Jaccard over token sets.
+    # Mean pairwise Jaccard over token sets. The comparison is inherently
+    # O(n^2) in the number of answers, so we accumulate a running sum instead
+    # of materialising the full n*(n-1)/2 list of pair scores -- constant extra
+    # memory keeps large ``--file`` inputs from ballooning.
     token_sets = [_tokens(a) for a in cleaned]
     if n < 2:
         mean_jaccard = 1.0
     else:
-        pair_scores = []
+        pair_total = 0.0
+        pair_count = 0
         for i in range(n):
+            set_i = token_sets[i]
             for j in range(i + 1, n):
-                pair_scores.append(_jaccard(token_sets[i], token_sets[j]))
-        mean_jaccard = sum(pair_scores) / len(pair_scores)
+                pair_total += _jaccard(set_i, token_sets[j])
+                pair_count += 1
+        mean_jaccard = pair_total / pair_count
 
     # Normalised Shannon entropy of the answer distribution.
     if len(counts) < 2:

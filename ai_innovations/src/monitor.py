@@ -8,13 +8,29 @@ CPU %, memory %, disk %, and the 1-minute load average.
 
 from __future__ import annotations
 
+import os
 import random
 from dataclasses import dataclass
 
-try:  # psutil is the real backend; the demo mode works without it.
-    import psutil
-except Exception:  # pragma: no cover - environment dependent
-    psutil = None
+# psutil is a C-extension backend used only for *live* host sampling. Demo mode,
+# the consistency command, and CI never touch the host, so we defer the import
+# until it is actually needed -- this keeps ``--demo`` and ``consistency`` cold
+# starts free of psutil's load cost and works fine when psutil is absent.
+_psutil = None
+_psutil_probed = False
+
+
+def _load_psutil():
+    """Import psutil at most once, caching both success and failure."""
+    global _psutil, _psutil_probed
+    if not _psutil_probed:
+        try:
+            import psutil as _mod
+        except Exception:  # pragma: no cover - environment dependent
+            _mod = None
+        _psutil = _mod
+        _psutil_probed = True
+    return _psutil
 
 
 METRIC_NAMES = ("cpu", "memory", "disk", "load")
@@ -37,21 +53,29 @@ class MetricSample:
 
 
 def psutil_available() -> bool:
-    return psutil is not None
+    return _load_psutil() is not None
 
 
 def sample_live() -> MetricSample:
     """Take one live reading from the host via psutil."""
+    psutil = _load_psutil()
     if psutil is None:  # pragma: no cover - guarded by callers
         raise RuntimeError("psutil is not installed; use synthetic mode instead")
     try:
         load = psutil.getloadavg()[0]
     except (AttributeError, OSError):  # Windows / unsupported
         load = psutil.cpu_percent(interval=None) / 100.0
+    # Use the filesystem root of the current drive so this works on Windows
+    # (``C:\``) as well as POSIX (``/``); fall back gracefully if it is missing.
+    disk_root = os.path.abspath(os.sep)
+    try:
+        disk_pct = float(psutil.disk_usage(disk_root).percent)
+    except (OSError, ValueError):  # pragma: no cover - exotic/unmounted roots
+        disk_pct = 0.0
     return MetricSample(
         cpu=float(psutil.cpu_percent(interval=None)),
         memory=float(psutil.virtual_memory().percent),
-        disk=float(psutil.disk_usage("/").percent),
+        disk=disk_pct,
         load=float(load),
     )
 
