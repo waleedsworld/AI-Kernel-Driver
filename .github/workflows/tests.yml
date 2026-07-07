@@ -1,0 +1,53 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unittest:
+    name: unittest (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # The default suite is pure stdlib -- proves the zero-dependency --demo
+      # path works everywhere without installing anything.
+      - name: Run test suite (zero-dependency path)
+        run: python -m unittest discover -s ai_innovations/tests -v
+
+  unittest-with-psutil:
+    name: unittest + psutil (live-mode deps installed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Install the package + runtime dep so the psutil-backed code paths and
+      # the `aikd` console entry point are exercised too.
+      - name: Install package
+        run: python -m pip install -e .
+
+      - name: Run test suite
+        run: python -m unittest discover -s ai_innovations/tests -v
+
+      - name: Smoke-test the installed console command
+        run: aikd monitor --demo --samples 15 --no-color
