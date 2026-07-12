@@ -3,3 +3,7 @@
 # (it falls back to the deterministic --demo synthetic stream), but you want
 # this for real monitoring.
 psutil>=5.9
+
+# Optional: unlocks the interactive TUI (live dashboard, scored report, menu).
+# Uncomment or `pip install rich` to enable it; the CLI works without it.
+# rich>=13.0

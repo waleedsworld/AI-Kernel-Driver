@@ -10,8 +10,44 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Waleed Ajmal" }]
-keywords = ["monitoring", "anomaly-detection", "llm", "self-consistency", "observability"]
-dependencies = ["psutil>=5.9"]
+keywords = ["monitoring", "anomaly-detection", "llm", "self-consistency", "observability", "cli", "hallucination", "z-score"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Monitoring",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core install is dependency-free: `pip install ai-kernel-driver` gives you the
+# full CLI and the deterministic --demo stream with nothing else to pull in.
+dependencies = []
+
+[project.optional-dependencies]
+# Live host monitoring reads real CPU/mem/disk/load via psutil.
+#   pip install "ai-kernel-driver[live]"
+live = ["psutil>=5.9"]
+# `rich` unlocks the interactive TUI (live dashboard, scored report, menu).
+# Everything degrades gracefully to the plain renderer when it is absent.
+#   pip install "ai-kernel-driver[tui]"
+tui = ["rich>=13.0"]
+# Everything: live sampling + the rich TUI.
+all = ["psutil>=5.9", "rich>=13.0"]
+
+[project.urls]
+Homepage = "https://github.com/waleedsworld/AI-Kernel-Driver"
+Repository = "https://github.com/waleedsworld/AI-Kernel-Driver"
+Issues = "https://github.com/waleedsworld/AI-Kernel-Driver/issues"
+Changelog = "https://github.com/waleedsworld/AI-Kernel-Driver/blob/main/CHANGELOG.md"
 
 [project.scripts]
 aikd = "ai_innovations.src.main:main"
