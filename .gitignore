@@ -12,3 +12,11 @@ llm_research/models/
 
 # OS files
 .DS_Store
+
+# venv & agent scratch
+venv/
+.venv/
+.agent-tmp/
+*.egg-info/
+build/
+dist/
